@@ -18,6 +18,7 @@ tecnovend-arduino/
 ├── api.h / api.cpp         # HTTP, heartbeat, config y poll de pulsos
 ├── pulses.h / pulses.cpp   # Ejecucion de pulsos y cola de resultados
 ├── service.h / service.cpp # Estado de servicio (pin INHIBIT) y ventas
+├── outage.h / outage.cpp   # Registro de cortes de conexion (se reporta en el heartbeat)
 ├── .gitignore
 └── README.md
 ```

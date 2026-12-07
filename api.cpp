@@ -8,6 +8,7 @@
 #include "wifi_manager.h"
 #include "service.h"
 #include "pulses.h"
+#include "outage.h"
 #include "safety.h"
 #include "ota.h"
 #include <esp_system.h>
@@ -54,7 +55,9 @@ const char* resetReasonText() {
 
 void markNetworkOk() {
   consecutiveNetworkFailures = 0;
-  lastNetworkOkMs = millis();
+  unsigned long now = millis();
+  outageNoteNetworkOk(now, lastNetworkOkMs);
+  lastNetworkOkMs = now;
   confirmFwStable();
 }
 
@@ -114,6 +117,7 @@ int executeHttpRequest(const String& url, const String& method, const String& re
       Serial.println("HTTP begin fallo");
       communicationState = COMM_NO_CONNECTION;
       markNetworkFail("begin");
+      outageNoteHttpError(-1);
       return -1;
     }
     keepAliveHttp.setReuse(true);
@@ -138,6 +142,7 @@ int executeHttpRequest(const String& url, const String& method, const String& re
   if (code <= 0) {
     communicationState = COMM_NO_CONNECTION;
     markNetworkFail("request fail");
+    outageNoteHttpError(code);
     Serial.printf("[HTTP-REUSE] Error o cierre de socket (%s): %d. Cierre limpio de socket. Proxima peticion abrira conexion nueva.\n", method.c_str(), code);
     setBreadcrumb("http: conn_lost");
     connectionLossesCount++;
@@ -152,6 +157,7 @@ int executeHttpRequest(const String& url, const String& method, const String& re
   } else {
     communicationState = COMM_API_REACHED;
     markNetworkFail("http error");
+    outageNoteHttpError(code);
     responseBody = keepAliveHttp.getString();
   }
 
@@ -246,6 +252,11 @@ bool sendHeartbeat() {
     body += jsonEscape(heartbeatAffectedPulseId);
     body += "\"";
   }
+  // Ultimo corte de conexion sin reportar (ver outage.cpp).
+  bool carriesOutage = outageReportPending();
+  if (carriesOutage) {
+    body += outageJsonField();
+  }
   body += "}";
 
   currentNetworkOperation = "heartbeat post";
@@ -263,6 +274,9 @@ bool sendHeartbeat() {
 
   bool ok = code >= 200 && code < 300;
   if (ok) {
+    if (carriesOutage) {
+      outageReportSent();
+    }
     if (hasOtaRollbackOccurred()) {
       clearOtaRollbackFlag();
     }
@@ -523,4 +537,15 @@ bool pollOnce() {
   }
 
   return true;
+}
+
+String apiHost() {
+  String host = String(API_BASE_URL);
+  int scheme = host.indexOf("://");
+  if (scheme >= 0) host = host.substring(scheme + 3);
+  int slash = host.indexOf('/');
+  if (slash >= 0) host = host.substring(0, slash);
+  int colon = host.indexOf(':');
+  if (colon >= 0) host = host.substring(0, colon);
+  return host;
 }

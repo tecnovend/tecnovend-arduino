@@ -52,6 +52,14 @@ explícito en el CHANGELOG porque debe coordinarse con el servidor.
 
 ## Compilar / verificar
 
-No hay `arduino-cli` instalado en el entorno, así que la compilación se valida desde el
-Arduino IDE (botón *Verificar*). Si se instala `arduino-cli` + el core ESP32, documentar
-aquí el comando exacto de build.
+El build oficial lo hace GitHub Actions (`.github/workflows/release.yml`) al pushear un tag
+`vX.Y.Z`: compila y publica `firmware-vvX.Y.Z.bin` como release.
+
+Para verificar local antes del tag (`brew install arduino-cli` + core esp32):
+
+```bash
+arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi --output-dir /tmp/fwbuild ./tecnovend-arduino.ino
+```
+
+El "88 % del espacio" que informa es contra el tope por defecto (1,25 MB); la tabla real
+(`partitions.csv`) da 3 MB por slot OTA.

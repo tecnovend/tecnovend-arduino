@@ -16,3 +16,5 @@ bool sendServiceHeartbeat(const String& reason, const String& affectedPulseId);
 bool sendRemoteStatusLog();
 bool fetchConfigOnce();
 bool pollOnce();
+// Nombre del servidor de API_BASE_URL (sin http:// ni puerto), para probar DNS.
+String apiHost();

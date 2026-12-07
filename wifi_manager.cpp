@@ -6,6 +6,7 @@
 #include "globals.h"
 #include "led.h"
 #include "safety.h"
+#include "outage.h"
 
 static const byte DNS_PORT = 53;
 
@@ -299,7 +300,9 @@ bool connectWiFi() {
     Serial.print("/");
     Serial.println(savedAttempts);
 
-    if (connectToSelectedWiFi(false)) {
+    bool connected = connectToSelectedWiFi(false);
+    outageNoteWifiAttempt(connected, usingDefaultWifi);
+    if (connected) {
       if (!usingDefaultWifi && WiFi.SSID() == currentWifiSsid) {
         showClientWifiOkLed();
       }
@@ -324,13 +327,26 @@ bool connectWiFi() {
       Serial.print("/");
       Serial.println(WIFI_CONNECT_ATTEMPTS);
 
-      if (connectToSelectedWiFi(true)) {
+      bool connected = connectToSelectedWiFi(true);
+      outageNoteWifiAttempt(connected, true);
+      if (connected) {
         return true;
       }
 
       wifiDisconnect();
       watchdogDelay(500);
     }
+  }
+
+  // Si hay una red del cliente guardada, la proxima vuelta la intenta de nuevo.
+  // Hasta 0.0.26 la placa se quedaba buscando la red de instalacion "VendPoint"
+  // hasta reiniciarse: un corte de 25 s del router la dejaba media hora afuera.
+  String savedSsid = preferences.getString("wifi_ssid", "");
+  if (usingDefaultWifi && savedSsid.length() > 0) {
+    currentWifiSsid = savedSsid;
+    currentWifiPass = preferences.getString("wifi_pass", "");
+    usingDefaultWifi = false;
+    Serial.println("WiFi estandar no disponible. Vuelvo a intentar con la red guardada.");
   }
 
   communicationState = COMM_NO_CONNECTION;
@@ -340,6 +356,7 @@ bool connectWiFi() {
 void forceWifiReconnect(const char* reason) {
   Serial.print("Recuperacion WiFi/API solicitada: ");
   Serial.println(reason);
+  outageNoteWifiReconnect();
   communicationState = COMM_NO_CONNECTION;
   wifiDisconnect();
   watchdogDelay(300);

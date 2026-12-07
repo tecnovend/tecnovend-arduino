@@ -3,6 +3,14 @@
 Registro de cambios del firmware. Las entradas con cambios **funcionales** deben
 acompañarse de una subida de `FW_VERSION` en `config.h` (ver [CLAUDE.md](CLAUDE.md)).
 
+## [0.0.27] - 2026-12-07
+
+- **Reinicio por falta de conexión a los 5 min (antes 30):** si la placa no recibe ninguna respuesta buena del servidor en 5 minutos, se reinicia (`NETWORK_STALE_REBOOT_MS` en `config.h`). Caso que lo motivó: OnFit Lomas de Zamora (ARD-00049) el 07/12 estuvo ~1 h sin cobrar y se recuperó en 9 s apenas se reinició.
+- **Fix / Vuelta a la red guardada:** hasta 0.0.26, si la red del cliente fallaba dos intentos seguidos (~25 s), la placa pasaba a la red de instalación `VendPoint` y no volvía a la del cliente hasta reiniciarse. Ahora alterna: si la red de instalación tampoco está, vuelve a intentar la guardada.
+- **Registro de cortes de conexión (`outage.*`):** desde 1 min sin respuesta buena se registra un corte: duración, tiempo con y sin WiFi, intentos de conexión WiFi (y cuántos a la red de instalación), reconexiones forzadas, pedidos fallidos por tipo (timeout, sin conexión, error del servidor), prueba de DNS antes de cada reconexión, peor señal y red. Los datos viven en RTC y sobreviven al reinicio por software.
+- **API (coordinar con el servidor):** el heartbeat lleva un objeto nuevo opcional `outage` (`ended_by`: `recovered` | `reboot` | `reboot_other`, `duration_s`, `wifi_down_s`, `wifi_up_no_api_s`, `wifi_attempts`, `wifi_attempt_fails`, `wifi_default_attempts`, `wifi_reconnects`, `http_fails`, `http_timeouts`, `http_conn_fails`, `http_status_errors`, `last_http_code`, `dns_ok`, `dns_fail`, `min_rssi`, `ssid`). Va en el heartbeat de inicio si el corte terminó en reinicio, o en un heartbeat con `reason: "network_recovered"` si se recuperó sola. Servidores viejos lo ignoran.
+- **FW Bump:** Se incrementó `FW_VERSION` en `config.h` a `0.0.27`.
+
 ## [0.0.26] - 2026-09-21
 
 - **Telemetría y Diagnóstico de Pulsos:** Se incorporaron contadores y métricas en `status_log` (`skipped_pulses_busy`, `last_skipped_pulse_id`, `dedup_acks_resent`, `last_dedup_pulse_id`) para monitorear en la nube cuántos pulsos se omiten por máquina ocupada y cuántos reintentos se confirman por deduplicación.

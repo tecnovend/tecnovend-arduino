@@ -18,7 +18,7 @@ static const char* API_BASE_URL = "http://www.vendpoint.com.ar";
 // ID alfanumerico grabado en el firmware. El servidor lo vincula con la maquina.
 static const char* INITIAL_ARDUINO_ID = "ARD-000002";
 static const char* API_KEY = "";
-static const char* FW_VERSION = "0.0.26";
+static const char* FW_VERSION = "0.0.27";
 
 // ---- LED ----
 #define USE_RGB_LED 1
@@ -47,6 +47,11 @@ static const unsigned long HEARTBEAT_TIMEOUT_MS = 2000;
 static const unsigned long HTTP_CONNECT_TIMEOUT_MS = 2500;
 static const unsigned long NETWORK_RECOVERY_COOLDOWN_MS = 60000;
 static const unsigned long NETWORK_STALE_LINK_MS = 60UL * 1000UL;
+// Sin ninguna respuesta buena del servidor por este tiempo, se reinicia el chip.
+// Era 30 min hasta 0.0.26: un reinicio destraba la red y pierde menos pagos.
+static const unsigned long NETWORK_STALE_REBOOT_MS = 5UL * 60UL * 1000UL;
+// A partir de este tiempo sin respuesta buena se registra un corte (outage.cpp).
+static const unsigned long OUTAGE_MIN_MS = 60UL * 1000UL;
 static const unsigned long REMOTE_STATUS_LOG_INTERVAL_MS = 30UL * 60UL * 1000UL;
 static const unsigned long RESULT_RETRY_INTERVAL_MS = 10000;
 static const unsigned long STATE_HEARTBEAT_RETRY_MS = 5000;
