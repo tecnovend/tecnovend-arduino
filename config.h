@@ -18,7 +18,7 @@ static const char* API_BASE_URL = "http://www.vendpoint.com.ar";
 // ID alfanumerico grabado en el firmware. El servidor lo vincula con la maquina.
 static const char* INITIAL_ARDUINO_ID = "ARD-000002";
 static const char* API_KEY = "";
-static const char* FW_VERSION = "0.0.27";
+static const char* FW_VERSION = "0.1.0";
 
 // ---- LED ----
 #define USE_RGB_LED 1
@@ -34,6 +34,13 @@ static const bool LED_ACTIVE_LOW = true;
 // INHIBIT: a GND/LOW = en servicio. Abierto por pullup/HIGH = fuera de servicio.
 static const int INHIBIT_PIN = 14;
 static const int PULSE_PIN = 13;
+// Pulsos por varios canales (modo paralelo, desde 0.1.0). Numeros de GPIO, que en la
+// ESP32-S3 DevKit coinciden con los impresos en la placa. Canal F = PULSE_PIN.
+static const int CHANNEL_C_PIN = 9;
+static const int CHANNEL_D_PIN = 10;
+static const int CHANNEL_E_PIN = 11;
+static const int CHANNEL_F_PIN = 13;
+static const int MAX_PLAN_SEGMENTS = 8;   // tramos maximos de un plan ("F:1,D:1" = 2)
 static const int WIFI_RESET_PIN = 12;
 
 // ---- Tiempos ----

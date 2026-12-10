@@ -525,7 +525,10 @@ bool pollOnce() {
       continue;
     }
 
-    executePulse(pulses[i]);
+    if (!executePulse(pulses[i])) {
+      // Plan invalido: no se pulso nada. Sin ACK, el pulso vence y el server devuelve el pago.
+      continue;
+    }
     recordExecutedPulse(pulses[i]);
     reportPulseResultWithRetries(pulses[i], "executed", "ok");
     observedSalePulse = pulses[i];

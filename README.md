@@ -59,6 +59,7 @@ se borra la red guardada y se vuelve al WiFi `VendPoint`.
 |------------------|------------------------------------------------------------------|
 | `INHIBIT_PIN` 14 | Entrada: libre/pull-up = en servicio; a GND = fuera de servicio  |
 | `PULSE_PIN` 13   | Salida: pulso hacia la máquina (acreditación)                    |
+| GPIO 9 / 10 / 11 | Salidas de los canales C / D / E en modo paralelo (≥ 0.1.0); el canal F es el 13 |
 | `WIFI_RESET_PIN` 12 | Entrada: mantener para resetear WiFi a valores por defecto    |
 | `LED_PIN` 48     | LED RGB de estado                                                |
 

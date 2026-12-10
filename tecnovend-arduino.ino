@@ -42,6 +42,12 @@ void setup() {
   pinMode(WIFI_RESET_PIN, INPUT_PULLUP);
   pinMode(PULSE_PIN, OUTPUT);
   digitalWrite(PULSE_PIN, LOW);
+  // Canales del modo paralelo: siempre en LOW. Sin plan no se tocan.
+  const int channelPins[] = {CHANNEL_C_PIN, CHANNEL_D_PIN, CHANNEL_E_PIN, CHANNEL_F_PIN};
+  for (int i = 0; i < 4; i++) {
+    pinMode(channelPins[i], OUTPUT);
+    digitalWrite(channelPins[i], LOW);
+  }
   setupLed();
   loadWifiConfig();
   if (usingDefaultWifi) {

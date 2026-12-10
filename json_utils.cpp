@@ -137,6 +137,7 @@ int parsePulses(const String& json, Pulse* pulses, int maxPulses) {
     pulse.id = extractStringField(object, "pulse_id");
     pulse.channel = extractIntField(object, "channel", 1);
     pulse.count = extractIntField(object, "count", 0);
+    pulse.plan = extractStringField(object, "plan");
 
     if (pulse.id.length() > 0 && pulse.channel > 0 && pulse.count > 0) {
       pulses[count++] = pulse;

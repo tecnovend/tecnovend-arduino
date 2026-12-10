@@ -3,6 +3,14 @@
 Registro de cambios del firmware. Las entradas con cambios **funcionales** deben
 acompañarse de una subida de `FW_VERSION` en `config.h` (ver [CLAUDE.md](CLAUDE.md)).
 
+## [0.1.0] - 2026-12-10
+
+- **Pulsos por varios canales (modo paralelo):** cuando el servidor manda un pulso con `plan` (por ejemplo `"F:1,D:1"`), la placa lo saca canal por canal, en el orden del plan. Los canales son C → GPIO 9, D → GPIO 10, E → GPIO 11 y F → GPIO 13. Los pulsos van de a uno, con el mismo ancho y la misma pausa de siempre, y nunca hay dos pines en alto a la vez. Así, un pago de $2.500 sale en 2 pulsos en vez de 25. Spec: `tecnovend/specs/003-multi-channel-pulses`.
+- Los GPIO 9, 10 y 11 arrancan como salida en LOW. Sin `plan`, todo sigue igual que antes: todos los pulsos por el GPIO 13.
+- Si un plan llega inválido (canal desconocido, o una suma que no da `count`), la placa no pulsa nada ni manda ACK. El pulso vence y el servidor devuelve el pago.
+- **API (coordinar con el servidor):** `pending_pulses[]` puede traer el campo `plan` (texto) y la config trae `pulse_mode`. El servidor solo manda `plan` a placas con firmware ≥ 0.1.0. El firmware viejo no lo entiende: mandaría `count` pulsos por el GPIO 13.
+- **FW Bump:** `FW_VERSION` pasa a `0.1.0`. Es una función nueva, así que sube la versión menor.
+
 ## [0.0.27] - 2026-12-07
 
 - **Reinicio por falta de conexión a los 5 min (antes 30):** si la placa no recibe ninguna respuesta buena del servidor en 5 minutos, se reinicia (`NETWORK_STALE_REBOOT_MS` en `config.h`). Caso que lo motivó: OnFit Lomas de Zamora (ARD-00049) el 07/12 estuvo ~1 h sin cobrar y se recuperó en 9 s apenas se reinició.
